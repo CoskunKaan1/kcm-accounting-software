@@ -1,0 +1,7 @@
+PyQt6
+opencv-python
+numpy
+pillow
+pyzbar
+pypdf
+matplotlib
