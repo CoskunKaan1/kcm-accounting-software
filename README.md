@@ -2,13 +2,14 @@
 
 <div align="center">
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-blue?style=for-the-badge&logo=python)
-![PyQt6](https://img.shields.io/badge/GUI-PyQt6-green?style=for-the-badge&logo=qt)
-![SQLite](https://img.shields.io/badge/Database-SQLite3-003B57?style=for-the-badge&logo=sqlite)
-![Platform](https://img.shields.io/badge/Platform-Windows-0078D6?style=for-the-badge&logo=windows)
+![Python](https://img.shields.io/badge/Python-3.11%2B-blue?style=for-the-badge&logo=python)
+![PyQt6](https://img.shields.io/badge/Desktop-PyQt6-green?style=for-the-badge&logo=qt)
+![Flutter](https://img.shields.io/badge/Mobile-Flutter%20Android-02569B?style=for-the-badge&logo=flutter)
+![SQLite](https://img.shields.io/badge/Database-SQLite3%20%2F%20Turso-003B57?style=for-the-badge&logo=sqlite)
+![Security](https://img.shields.io/badge/Sync-AES--256--GCM%20E2EE-1E8E3E?style=for-the-badge&logo=letsencrypt)
 ![License](https://img.shields.io/badge/License-MIT-orange?style=for-the-badge)
 
-**A modern, lightning-fast, offline-first accounting, policy tracking, and customer relationship management system tailored for insurance agencies and brokers.**
+**A modern, offline-first accounting, policy tracking, and CRM suite for insurance agencies — featuring a Windows PyQt6 desktop workstation, zero-knowledge AES-256-GCM encrypted Turso cloud sync, and a companion read-only Flutter Android app.**
 
 </div>
 
@@ -16,112 +17,119 @@
 
 ## 📌 About the Project
 
-**KCM Insurance & Agency Management Software** is a desktop application engineered to streamline daily agency operations, eliminate missed policy renewals, manage customer receivables/payables accurately, and deliver real-time agency production analytics.
+**KCM Insurance & Agency Management Software** streamlines daily agency operations, prevents missed policy renewals, tracks multi-currency receivables/installments, archives policy PDFs, and delivers real-time agency production analytics.
 
-Built entirely on a local **SQLite** architecture, all data stays strictly on your machine without relying on third-party cloud servers, guaranteeing maximum privacy, speed, and seamless offline reliability.
+The desktop application runs on a fast local **SQLite** database (`customers.db`) as the single source of truth. When mobile access is needed, an optional **one-way, zero-knowledge encrypted sync** pushes compressed **AES-256-GCM** snapshots and chunked PDFs to **Turso (libSQL)** so you can securely inspect customers, renewals, balances, and policy PDFs on your **Android** device.
 
 ---
 
 ## ✨ Key Features
 
-### 👥 1. Advanced Customer Management (CRM)
-- Fast customer creation, editing, and instant live search.
+### 👥 1. Advanced Customer Management (CRM) & PDF Archive
+- Fast customer creation, editing, and Turkish-normalized (`İ/ı/Ş/Ğ/Ü/Ö/Ç`) live search.
 - Turkish National ID (TCKN) and Tax ID (VKN) validation with automatic formatting.
-- Real-time customer balance, debt, and credit calculations.
-- One-click export of customer account statements to **PDF** and **CSV**.
+- Real-time customer balance, debt, advance, and installment tracking.
+- Per-customer **Policy PDF Archive** (`policy_pdfs/`) with automatic customer matching by TC/VKN, plate, ruhsat, phone, or masked tokens.
+- One-click export/import via **PDF** and **CSV**.
 
-### 📋 2. Policy & Financial Transactions
-- Debit policy issuing (receivables) and credit collection/payment tracking.
-- Multiple payment methods: Cash, Credit Card, and Bank Wire / EFT.
-- Filter by License Plate, Vehicle Registration Serial No, Chassis Number, and Policy Number.
-- **Floating Batch Action Bar:** Select multiple rows to bulk delete, export targeted batch PDF statements, or dispatch bulk WhatsApp notifications.
-- **Instant Undo:** Recover accidentally deleted records with a single click using built-in interactive toast notifications.
+### 📋 2. Policy, Multi-Currency & Installment Transactions
+- Debit policy issuing (receivables), installment schedules (`policy_installments`), and collection tracking (Cash, Credit Card, Bank Wire/EFT).
+- **Multi-Currency Support (TRY, USD, EUR, GBP)** with automatic **TCMB** live exchange rate fetching and historical rate preservation.
+- **Floating Batch Action Bar** & **Instant Undo** toast notifications.
 
-### 📷 3. Vehicle Registration QR & Image Parser
-- Automatically scan vehicle registration documents and extract **License Plate, Registration Serial No, Chassis No, and Customer Names** directly from QR codes or document images.
-- Completely eliminates manual data entry mistakes and saves time.
+### 📷 3. Vehicle Registration QR & External Policy PDF Parser
+- Scan vehicle registration QR codes/images to auto-fill **License Plate, Registration Serial No, Chassis No, and Customer Name**.
+- Import external insurance policy PDFs (Allianz, Anadolu, AXA, Quick, etc.) with regex-powered extraction and renewal tracking.
 
-### ⏰ 4. Expiration & Renewal Tracking
-- Automated tracking and categorization of upcoming renewals (30 days, 15 days, 7 days, or expired).
-- **One-Click WhatsApp Dispatch:** Pre-populated, personalized policy renewal reminder messages sent directly via WhatsApp.
-- Export categorized renewal lists into high-resolution corporate PDF reports.
+### ⏰ 4. Expiration, Renewals & WhatsApp Integration
+- Categorized upcoming renewals (30 / 15 / 7 days / expired) with configurable notification thresholds.
+- Customizable **WhatsApp** reminder templates with one-click dispatch.
 
-### 📄 5. External Policy PDF Auto-Extractor
-- Import native policy PDF documents issued by major insurance companies (Allianz, Anadolu, AXA, Quick, etc.).
-- Automatically parses and extracts **Customer Name, ID Number, Plate, Expiration Date, Insurance Company, and Premium Amount** via regex-driven text extraction.
+### 📊 5. Agency Analytics, Commissions & Settings
+- **Matplotlib** interactive dashboards: monthly revenue, company distribution, branch-based net commission analysis, and official PDF reports.
+- **Swiss Ledger** Dark & Light themes, Command Palette (`Ctrl + K`), PIN lock, and automatic/manual timestamped SQLite backups (`backups/`).
 
-### 📊 6. Agency Analytics & Production Reports
-- **Matplotlib** interactive visualization: Monthly revenue charts, company distribution pie charts, and policy category metrics.
-- Executive KPI Cards: Total Premium Volume, Total Issued Policies, Active Customers, and Pending Renewals.
-- Export periodic agency production reports into ready-to-print official PDF documents.
+### 🔐 6. Zero-Knowledge Encrypted Cloud Sync (Turso)
+- **End-to-End Encryption (AES-256-GCM):** All customer data and PDFs are compressed and encrypted on the desktop *before* leaving the PC. Turso stores only ciphertext blobs.
+- **Least-Privilege Tokens:**
+  - Desktop uses a **Read-Write** token stored in **Windows Credential Manager** (`keyring`).
+  - Android uses a **Read-Only** token stored in **Android Keystore** (`flutter_secure_storage`).
+- **Incremental Chunked PDF Sync:** Policy PDFs are split into 512 KB encrypted chunks and synced incrementally via `SHA-256` diffing, with automatic cloud cleanup of deleted files.
+- **QR Code Pairing:** Pair the Android app in seconds with a temporary QR code containing only `{turso_url, read_only_token, master_key}` (Read-Write tokens are never exported and identical RW/RO tokens are blocked).
 
-### 🎨 7. Modern User Experience (UI/UX)
-- **Dark & Light Mode** with dynamic theme switching.
-- **Command Palette (`Ctrl + K`):** Keyboard-driven search, tab switching, and instant shortcut launcher.
-- **Responsive Dialogs:** Form areas equipped with smooth scrolling (`QScrollArea`) optimized for small laptop screens and Windows high-DPI scaling (125% / 150%).
-- Automatic timestamped backups and one-click manual database backups to `backups/`.
+### 📱 7. Companion Flutter Android App (`mobile/`)
+- **Read-Only Mobile Viewer** styled to match the desktop's **Swiss Ledger** design language.
+- **Security Hardening:** Biometric / device PIN lock on launch & resume (`local_auth`), `FLAG_SECURE` (blocks screenshots & recents previews), HTTPS-only (`usesCleartextTraffic="false"`), and `allowBackup="false"`.
+- **4 Core Tabs:** Summary KPIs, Turkish-aware Customer Search, Customer Detail & PDF Archive, and Renewals & External Policies.
+- **In-Memory PDF Viewer:** Decrypts and renders PDFs directly from memory (`Uint8List`), with one-tap **WhatsApp sharing** (auto-cleans temporary share cache) and **Save to Device**.
 
 ---
 
 ## 🛠️ Tech Stack
 
-| Technology | Purpose |
+| Layer | Technologies |
 |---|---|
-| **Python 3.10+** | Core programming language |
-| **PyQt6** | Modern desktop graphical user interface |
-| **SQLite3** | Zero-configuration, zero-latency local database engine |
-| **Matplotlib** | Real-time analytics and financial dashboard visualizations |
-| **OpenCV & PyZbar** | Computer vision and vehicle registration QR barcode decoder |
-| **PyPDF** | Text mining and automated parsing of insurance policy PDFs |
-| **Pillow (PIL)** | Image rendering and format conversions |
+| **Desktop** | Python 3.11+, PyQt6, SQLite3, Matplotlib, OpenCV, PyZbar, PyPDF, Pillow |
+| **Cloud Sync & Security** | Turso (libSQL Hrana HTTP v2), `cryptography` (AES-256-GCM), `keyring` (Windows Credential Manager), `qrcode` |
+| **Mobile (`mobile/`)** | Flutter 3.50+ (Android), `cryptography`, `flutter_secure_storage`, `local_auth`, `mobile_scanner`, `syncfusion_flutter_pdfviewer`, `share_plus`, `file_saver`, `url_launcher` |
 
 ---
 
 ## 🚀 Getting Started
 
-### Prerequisites
-- Python **3.10 or higher** installed on Windows.
+### Desktop Setup (Windows)
 
-### 1. Clone the Repository
 ```bash
 git clone https://github.com/CoskunKaan1/kcm-accounting-software.git
 cd kcm-accounting-software
-```
 
-### 2. Set Up a Virtual Environment (Recommended)
-```bash
 python -m venv venv
 venv\Scripts\activate
-```
 
-### 3. Install Dependencies
-```bash
 pip install -r requirements.txt
-```
-
-### 4. Launch the Application
-```bash
 python main.py
 ```
 
----
-
-## 📦 Building a Standalone `.exe`
-
-You can package the entire application into a single, portable Windows executable that runs on any PC without requiring Python:
+### Building the Standalone Windows `.exe`
 
 ```bash
-# Install PyInstaller
 pip install pyinstaller
 
-# Build single-file executable with hidden console
-pyinstaller --noconsole --onefile --name "KCM_Muhasebe" --collect-all pyzbar main.py
+pyinstaller --noconfirm --clean --noconsole --onefile \
+  --name "KCM_Muhasebe" \
+  --icon "logo.ico" \
+  --collect-all pyzbar \
+  --collect-submodules keyring.backends \
+  --hidden-import keyring.backends.Windows \
+  main.py
 ```
 
-Once compilation completes, your executable will be located in **`dist/KCM_Muhasebe.exe`**.
-
 > [!NOTE]
-> Keep `customers.db` in the same directory as `KCM_Muhasebe.exe` so your customer records persist across sessions.
+> Keep `customers.db` in the same directory as `KCM_Muhasebe.exe` so your local records persist across sessions.
+
+### Building the Android Release `.apk`
+
+```bash
+cd mobile
+flutter pub get
+flutter build apk --release
+```
+
+The signed release APK is generated at `mobile/build/app/outputs/flutter-apk/app-release.apk`.
+
+---
+
+## 🧪 Running Tests
+
+```bash
+# Desktop unit, UI, and cloud sync tests
+py -m unittest tests/test_cloud_sync.py tests/test_cloud_sync_ui.py tests/test_suite.py
+
+# Flutter static analysis, unit/widget tests, and Python<->Dart crypto interop tests
+cd mobile
+flutter analyze
+flutter test
+```
 
 ---
 
@@ -129,26 +137,33 @@ Once compilation completes, your executable will be located in **`dist/KCM_Muhas
 
 ```text
 kcm-accounting-software/
-├── database/                # SQLite database manager and CRUD queries
-│   ├── __init__.py
-│   └── db.py
-├── ui/                      # PyQt6 presentation layer
-│   ├── dialogs/             # Customer, Policy, WhatsApp, and Filter modal dialogs
-│   ├── widgets/             # Custom widgets (Toast notifications, badges)
-│   ├── icons.py             # SVG and system icon manager
-│   ├── main_window.py       # Main application window, tabs, and layout
-│   └── styles.py            # Dark / Light QSS stylesheet themes
-├── utils/                   # Shared utility modules
-│   ├── formatting.py        # Currency, date, and phone number formatters
-│   ├── pdf_exporter.py      # HTML-to-PDF statement rendering engine
-│   ├── policy_pdf_parser.py # Regex-powered PDF policy document extractor
-│   ├── qr_scanner.py        # Vehicle registration QR code image reader
-│   └── whatsapp.py          # WhatsApp Web API URL generator
-├── backups/                 # Automatic and manual database backup snapshots
-├── constants.py             # Insurance providers, policy types, and app paths
-├── main.py                  # Application entry point
-├── requirements.txt         # Project dependencies
-└── README.md                # Project documentation
+├── database/                   # SQLite database manager, migrations, and CRUD queries
+├── ui/                         # PyQt6 presentation layer (Swiss Ledger theme)
+│   ├── dialogs/                # Customer, Policy, Installments, PIN, WhatsApp, Filter & Palette dialogs
+│   ├── tabs/                   # Dashboard, Customers, Transactions, Renewals, External Policies, Reports, Settings
+│   └── widgets/                # Custom cards, charts, sidebar, animations, table items, toasts
+├── utils/                      # Shared services and utilities
+│   ├── cloud_sync.py           # Zero-knowledge Turso sync engine & QThread worker
+│   ├── crypto_sync.py          # AES-256-GCM encryption/decryption & SHA-256 path hashing
+│   ├── turso_client.py         # Lightweight Turso Hrana HTTP v2 client
+│   ├── currency_service.py     # TCMB live exchange rate fetcher
+│   ├── policy_pdf_parser.py    # Regex-powered insurance policy PDF extractor
+│   ├── pdf_exporter.py         # Statement & report PDF generator
+│   ├── qr_scanner.py           # Vehicle registration QR reader
+│   ├── csv_io.py               # CSV import/export
+│   └── whatsapp.py             # WhatsApp URL generator
+├── mobile/                     # Companion Flutter Android read-only viewer
+│   ├── lib/
+│   │   ├── models/             # Snapshot data models
+│   │   ├── screens/            # Lock, QR Pairing, Home Shell, Customers, Detail, Renewals, PDF Viewer
+│   │   ├── services/           # CryptoService, TursoClient, SyncRepository, SecureStore
+│   │   ├── theme/              # Swiss Ledger mobile theme
+│   │   └── utils/              # Turkish search normalization & ledger analytics
+│   └── test/                   # Unit, widget, and Python<->Dart crypto interop tests
+├── tests/                      # Desktop unit, UI, and 4-tier E2E test suites
+├── constants.py                # App paths, currencies, insurance providers, and defaults
+├── main.py                     # Desktop entry point
+└── requirements.txt            # Python dependencies
 ```
 
 ---
@@ -163,7 +178,7 @@ kcm-accounting-software/
 | `Ctrl + F` | Open Advanced Filter Wizard |
 | `Ctrl + T` | Toggle Dark / Light Theme |
 | `Ctrl + P` | Export Current Tab / Statement to PDF |
-| `Ctrl + B` | Instantly Backup Database to `backups/` folder |
+| `Ctrl + B` | Instantly Backup Database to `backups/` |
 | `F5` | Refresh All Tables and Dashboard Data |
 | `Esc` | Clear Active Selections or Dismiss Modals |
 
@@ -171,9 +186,7 @@ kcm-accounting-software/
 
 ## 📄 License
 
-This project is open-source software licensed under the **MIT License**. See the `LICENSE` file for more information.
-
----
+This project is open-source software licensed under the **MIT License**.
 
 <div align="center">
   Developed by <b>Kaan Coşkun</b> • KCM Insurance & Accounting Solutions
