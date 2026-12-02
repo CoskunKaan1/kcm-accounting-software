@@ -1,0 +1,53 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+
+# PyInstaller & Release Artifacts
+.exe/
+KCM_Muhasebe_Temiz/
+dist/
+build/
+_pyi_build/
+*.spec
+*.exe
+*.apk
+
+# Local Sensitive Data, Backups, Logs & PDFs (NEVER commit)
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+backups/
+logs/
+policy_pdfs/
+
+# Secrets & Keystores
+.env
+.env.*
+*.key
+*.pem
+*.jks
+*.keystore
+key.properties
+
+# Flutter / Android Build Artifacts
+mobile/build/
+mobile/.dart_tool/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/android/.gradle/
+mobile/android/local.properties
+mobile/android/app/build/
+mobile/android/gradlew
+mobile/android/gradlew.bat
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

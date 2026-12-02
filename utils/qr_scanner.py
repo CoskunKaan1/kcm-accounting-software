@@ -2,6 +2,10 @@ import os
 import re
 import json
 import urllib.parse
+from utils.formatting import title_case_tr
+from utils.logger import get_logger
+
+logger = get_logger(__name__)
 
 
 def parse_ruhsat_qr(text):
@@ -37,19 +41,19 @@ def parse_ruhsat_qr(text):
                 elif any(x in k_l for x in ['seri', 'belge', 'ruhsat']):
                     data['ruhsat_no'] = v.upper()
                 elif any(x in k_l for x in ['soyad', 'surname']):
-                    data['last_name'] = v.title()
+                    data['last_name'] = title_case_tr(v)
                 elif any(x in k_l for x in ['ad_soyad', 'adsoyad', 'isim_soyisim', 'sahibi', 'unvan']):
                     parts = v.split()
                     if len(parts) >= 2:
-                        data['first_name'] = " ".join(parts[:-1]).title()
-                        data['last_name'] = parts[-1].title()
+                        data['first_name'] = title_case_tr(" ".join(parts[:-1]))
+                        data['last_name'] = title_case_tr(parts[-1])
                     elif len(parts) == 1:
-                        data['first_name'] = parts[0].title()
+                        data['first_name'] = title_case_tr(parts[0])
                 elif any(x in k_l for x in ['ad', 'isim', 'name']):
                     if not data['first_name']:
-                        data['first_name'] = v.title()
-        except Exception:
-            pass
+                        data['first_name'] = title_case_tr(v)
+        except ValueError as exc:
+            logger.debug("QR URL ayrıştırma hatası: %s", exc)
 
     # 1. JSON kontrolü
     try:
@@ -65,20 +69,20 @@ def parse_ruhsat_qr(text):
                 elif any(x in k_lower for x in ['seri', 'belgeno', 'ruhsatno', 'ruhsat_no', 'belge_no', 'cilt']):
                     data['ruhsat_no'] = val.upper()
                 elif any(x in k_lower for x in ['soyad', 'last_name', 'surname']):
-                    data['last_name'] = val.title()
+                    data['last_name'] = title_case_tr(val)
                 elif any(x in k_lower for x in ['ad_soyad', 'adsoyad', 'isim_soyisim', 'unvan', 'ad soyad', 'adi soyadi', 'sahibi', 'tescil sahibi']):
                     parts = val.split()
                     if len(parts) >= 2:
-                        data['first_name'] = " ".join(parts[:-1]).title()
-                        data['last_name'] = parts[-1].title()
+                        data['first_name'] = title_case_tr(" ".join(parts[:-1]))
+                        data['last_name'] = title_case_tr(parts[-1])
                     elif len(parts) == 1:
-                        data['first_name'] = parts[0].title()
+                        data['first_name'] = title_case_tr(parts[0])
                 elif any(x in k_lower for x in ['ad', 'isim', 'first_name', 'name']):
                     if not data['first_name']:
-                        data['first_name'] = val.title()
+                        data['first_name'] = title_case_tr(val)
                 elif any(x in k_lower for x in ['sasi', 'şasi', 'vin', 'chassis']):
                     data['chassis_no'] = val.upper()
-    except Exception:
+    except (json.JSONDecodeError, TypeError):
         pass
 
     # 2. Key-Value (| veya ; veya \n veya & ile ayrılmış)
@@ -87,7 +91,8 @@ def parse_ruhsat_qr(text):
 
     for token in tokens:
         token = token.strip()
-        if not token: continue
+        if not token:
+            continue
         if ':' in token or '=' in token:
             parts = re.split(r'[:=]', token, maxsplit=1)
             if len(parts) == 2:
@@ -103,15 +108,15 @@ def parse_ruhsat_qr(text):
                 elif any(x in k for x in ['AD SOYAD', 'ADI SOYADI', 'AD_SOYAD', 'ADSOYAD', 'UNVAN', 'SAHİBİ', 'TESCİL SAHİBİ', 'ARAÇ SAHİBİ', 'MÜŞTERİ']):
                     n_parts = v.split()
                     if len(n_parts) >= 2:
-                        data['first_name'] = " ".join(n_parts[:-1]).title()
-                        data['last_name'] = n_parts[-1].title()
+                        data['first_name'] = title_case_tr(" ".join(n_parts[:-1]))
+                        data['last_name'] = title_case_tr(n_parts[-1])
                     elif len(n_parts) == 1:
-                        data['first_name'] = n_parts[0].title()
+                        data['first_name'] = title_case_tr(n_parts[0])
                 elif any(x in k for x in ['SOYAD', 'SOYİSİM', 'SURNAME', 'LAST_NAME']):
-                    data['last_name'] = v.title()
+                    data['last_name'] = title_case_tr(v)
                 elif any(x in k for x in ['AD', 'İSİM', 'ISIM', 'FIRST_NAME', 'NAME']):
                     if not data['first_name']:
-                        data['first_name'] = v.title()
+                        data['first_name'] = title_case_tr(v)
                 elif any(x in k for x in ['SASI', 'ŞASİ', 'VIN']):
                     data['chassis_no'] = v.upper()
 
@@ -156,8 +161,8 @@ def parse_ruhsat_qr(text):
                     }
                     valid_words = [w for w in seg_words if w.upper() not in ignore_set and len(w) >= 2]
                     if len(valid_words) >= 2:
-                        data['first_name'] = " ".join(valid_words[:-1]).title()
-                        data['last_name'] = valid_words[-1].title()
+                        data['first_name'] = title_case_tr(" ".join(valid_words[:-1]))
+                        data['last_name'] = title_case_tr(valid_words[-1])
                         break
                 if data['first_name']:
                     break
@@ -170,7 +175,6 @@ def parse_ruhsat_qr(text):
         if data['chassis_no']:
             rem_text = rem_text.replace(data['chassis_no'], ' ')
 
-        # Plaka ve Ruhsat parça parça temizlensin
         rem_text = re.sub(r'\b(0[1-9]|[1-7][0-9]|8[01])\s*[A-Z]{1,3}\s*\d{2,5}\b', ' ', rem_text, flags=re.IGNORECASE)
         rem_text = re.sub(r'\b[A-Z]{2}\s*\d{6}\b', ' ', rem_text, flags=re.IGNORECASE)
         rem_text = re.sub(r'\b\d{2}[./-]\d{2}[./-]\d{4}\b', ' ', rem_text)
@@ -187,10 +191,10 @@ def parse_ruhsat_qr(text):
         }
         name_words = [w for w in words if w.upper() not in ignore_words]
         if len(name_words) >= 2:
-            data['first_name'] = " ".join(name_words[:-1]).title()
-            data['last_name'] = name_words[-1].title()
+            data['first_name'] = title_case_tr(" ".join(name_words[:-1]))
+            data['last_name'] = title_case_tr(name_words[-1])
         elif len(name_words) == 1:
-            data['first_name'] = name_words[0].title()
+            data['first_name'] = title_case_tr(name_words[0])
 
     return data
 
@@ -198,7 +202,7 @@ def parse_ruhsat_qr(text):
 def read_qr_from_image(image_path):
     """
     Verilen görsel dosyasındaki QR kodu okur ve metin içeriğini döner.
-    OpenCV (cv2), pyzbar veya qreader kütüphanelerinden kurulu olanı kullanır.
+    OpenCV (cv2) ve pyzbar kütüphanelerini destekler; RGBA ve gri kanallı görsellerle uyumludur.
     """
     if not os.path.exists(image_path):
         return None, "Görsel dosyası bulunamadı."
@@ -211,19 +215,37 @@ def read_qr_from_image(image_path):
         img = cv2.imdecode(img_array, cv2.IMREAD_UNCHANGED)
         if img is not None:
             detector = cv2.QRCodeDetector()
-            val, points, qrcode = detector.detectAndDecode(img)
+            # 4 kanallı PNG ise 3 kanala indirge
+            if img.ndim == 3 and img.shape[2] == 4:
+                img_bgr = cv2.cvtColor(img, cv2.COLOR_BGRA2BGR)
+            else:
+                img_bgr = img
+
+            val, _, _ = detector.detectAndDecode(img_bgr)
             if val and val.strip():
                 return val.strip(), None
 
             # Gri tonlama & kontrast artırma denemesi
-            gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+            if img_bgr.ndim == 3:
+                gray = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2GRAY)
+            else:
+                gray = img_bgr
+
             val, _, _ = detector.detectAndDecode(gray)
+            if val and val.strip():
+                return val.strip(), None
+
+            # Eşikleme (adaptive threshold) fallback
+            thresh = cv2.adaptiveThreshold(
+                gray, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY, 31, 5
+            )
+            val, _, _ = detector.detectAndDecode(thresh)
             if val and val.strip():
                 return val.strip(), None
     except ImportError:
         pass
-    except Exception as e:
-        print("cv2 QR okuma hatası:", e)
+    except Exception as exc:
+        logger.warning("cv2 QR okuma hatası: %s", exc)
 
     # 2. pyzbar Denemesi
     try:
@@ -238,8 +260,8 @@ def read_qr_from_image(image_path):
             return decoded[0].data.decode('utf-8', errors='ignore').strip(), None
     except ImportError:
         pass
-    except Exception as e:
-        print("pyzbar QR okuma hatası:", e)
+    except Exception as exc:
+        logger.warning("pyzbar QR okuma hatası: %s", exc)
 
     return None, (
         "Görselde QR kod tespit edilemedi veya görsel net değil.\n\n"

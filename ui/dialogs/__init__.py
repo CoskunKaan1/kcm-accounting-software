@@ -5,6 +5,8 @@ from .filter_wizard_dialog import FilterWizardDialog
 from .external_policy_dialog import ExternalPolicyDialog
 from .notification_popup import NotificationPopup
 from .command_palette_dialog import CommandPaletteDialog
+from .pin_dialog import PinLockDialog
+from .installments_dialog import InstallmentsDialog
 
 __all__ = [
     'WhatsAppDialog',
@@ -13,5 +15,7 @@ __all__ = [
     'FilterWizardDialog',
     'ExternalPolicyDialog',
     'NotificationPopup',
-    'CommandPaletteDialog'
+    'CommandPaletteDialog',
+    'PinLockDialog',
+    'InstallmentsDialog',
 ]

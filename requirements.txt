@@ -5,3 +5,7 @@ pillow
 pyzbar
 pypdf
 matplotlib
+cryptography
+keyring
+qrcode[pil]
+
